@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>春游出行统计</title>
+  <style>
+    :root{
+      --bg:#f5f5f7;
+      --panel:#ffffff;
+      --text:#1d1d1f;
+      --muted:#6e6e73;
+      --line:rgba(0,0,0,.08);
+      --accent:#0071e3;
+      --accent-soft:rgba(0,113,227,.08);
+      --green:#2d7a46;
+      --amber:#9a6700;
+      --shadow:0 1px 3px rgba(0,0,0,.08),0 10px 28px rgba(0,0,0,.06);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:28px 16px 56px;
+      animation:fadeUp .35s ease;
+    }
+    .hero{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .card{
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      padding:26px;
+    }
+    .eyebrow{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:34px;
+      line-height:1.12;
+      letter-spacing:-.03em;
+    }
+    .desc{
+      margin:0;
+      color:var(--muted);
+      font-size:15px;
+      max-width:40em;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+    .stat{
+      border:1px solid var(--line);
+      background:#fafafa;
+      border-radius:16px;
+      padding:14px 16px;
+    }
+    .stat-label{
+      color:var(--muted);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+      margin-bottom:6px;
+    }
+    .stat-value{
+      font-size:28px;
+      font-weight:650;
+      letter-spacing:-.03em;
+    }
+    .main{
+      display:grid;
+      grid-template-columns:1fr 390px;
+      gap:18px;
+      align-items:start;
+    }
+    .title{
+      font-size:22px;
+      font-weight:650;
+      margin:0 0 14px;
+      letter-spacing:-.02em;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:14px;
+      margin:-4px 0 18px;
+    }
+    .field{margin-bottom:16px}
+    .label{
+      display:block;
+      margin-bottom:8px;
+      color:var(--muted);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+    input, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+      border-radius:14px;
+      padding:13px 14px;
+      font-size:15px;
+      outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus, textarea:focus{
+      border-color:rgba(0,113,227,.35);
+      box-shadow:0 0 0 3px rgba(0,113,227,.16);
+    }
+    textarea{min-height:92px;resize:vertical}
+    .mode-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-bottom:16px;
+    }
+    .mode{
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      padding:16px;
+      cursor:pointer;
+      transition:all .18s ease;
+      text-align:left;
+    }
+    .mode:hover{transform:translateY(-1px)}
+    .mode.active{
+      border-color:rgba(0,113,227,.35);
+      background:var(--accent-soft);
+      box-shadow:inset 0 0 0 1px rgba(0,113,227,.06);
+    }
+    .mode-name{font-weight:650;margin-bottom:4px}
+    .mode-note{font-size:13px;color:var(--muted)}
+    .two{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .drivers{
+      display:grid;
+      gap:12px;
+    }
+    .driver{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:18px;
+      padding:14px 16px;
+      text-align:left;
+      cursor:pointer;
+      transition:all .18s ease;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+    }
+    .driver:hover{transform:translateY(-1px)}
+    .driver.active{
+      border-color:rgba(0,113,227,.35);
+      background:var(--accent-soft);
+    }
+    .driver-name{font-weight:650;margin-bottom:4px}
+    .driver-meta{font-size:13px;color:var(--muted)}
+    .badge{
+      white-space:nowrap;
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      border:1px solid var(--line);
+      background:#fafafa;
+      color:var(--muted);
+    }
+    .badge.ok{color:var(--green);background:rgba(45,122,70,.08);border-color:rgba(45,122,70,.16)}
+    .badge.warn{color:var(--amber);background:rgba(154,103,0,.08);border-color:rgba(154,103,0,.16)}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    button{
+      appearance:none;
+      border:none;
+      border-radius:999px;
+      padding:12px 18px;
+      font-size:14px;
+      font-weight:650;
+      cursor:pointer;
+      transition:all .18s ease;
+    }
+    button:active{transform:scale(.97)}
+    .primary{background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(0,113,227,.2)}
+    .secondary{background:#fff;border:1px solid var(--line);color:var(--text)}
+    .summary{
+      display:grid;
+      gap:12px;
+    }
+    .item{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fafafa;
+      padding:14px 16px;
+    }
+    .item-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      margin-bottom:4px;
+    }
+    .item-name{font-weight:650}
+    .tag{
+      font-size:12px;
+      padding:5px 9px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+    }
+    .tag.self{color:#1f6feb;background:rgba(31,111,235,.08);border-color:rgba(31,111,235,.16)}
+    .tag.drive{color:var(--green);background:rgba(45,122,70,.08);border-color:rgba(45,122,70,.16)}
+    .tag.ride{color:var(--amber);background:rgba(154,103,0,.08);border-color:rgba(154,103,0,.16)}
+    .meta{font-size:13px;color:var(--muted)}
+    .empty{
+      border:1px dashed rgba(0,0,0,.12);
+      border-radius:18px;
+      padding:24px 16px;
+      text-align:center;
+      color:var(--muted);
+      background:#fcfcfd;
+    }
+    .tip{
+      margin-top:16px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fafafa;
+      color:var(--muted);
+      padding:14px 16px;
+      font-size:13px;
+    }
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:24px;
+      transform:translateX(-50%) translateY(10px);
+      background:rgba(29,29,31,.92);
+      color:#fff;
+      padding:12px 16px;
+      border-radius:999px;
+      font-size:14px;
+      opacity:0;
+      pointer-events:none;
+      transition:all .2s ease;
+      z-index:10;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    [hidden]{display:none !important}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @media screen and (max-width: 920px){
+      .hero,.main{grid-template-columns:1fr}
+    }
+    @media screen and (max-width: 680px){
+      .mode-grid,.two,.stats{grid-template-columns:1fr}
+      .card{padding:20px}
+      h1{font-size:28px}
+      .driver{flex-direction:column}
+    }
+    @media print {
+      body {
+        margin: 0;
+        padding: 0.4in 0.6in;
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .container, .dashboard, .shell, main, .wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      section, [class*="section"], .header {
+        break-inside: avoid;
+        margin-bottom: 20px !important;
+      }
+      [class*="card"], .card {
+        break-inside: avoid;
+        padding: 18px !important;
+        box-shadow: none !important;
+        border: 1px solid rgba(0,0,0,0.08);
+      }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      button, .toast {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card">
+        <div class="eyebrow">Spring Trip</div>
+        <h1>春游出行统计</h1>
+        <p class="desc">一个单文件网页版。可统计自行安排、开车、搭车；选择搭车时可直接从当前车主里选择加入。</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">当前概览</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">总报名</div>
+            <div class="stat-value" id="statTotal">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">车主数</div>
+            <div class="stat-value" id="statDrivers">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">剩余座位</div>
+            <div class="stat-value" id="statSeats">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">搭车人数</div>
+            <div class="stat-value" id="statRiders">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <div class="card">
+        <h2 class="title">填写报名</h2>
+        <div class="sub">默认是前端单文件版，先方便你直接预览页面与交互。</div>
+
+        <div class="field">
+          <label class="label" for="name">姓名</label>
+          <input id="name" placeholder="请输入姓名" maxlength="20" />
+        </div>
+
+        <div class="field">
+          <span class="label">出行方式</span>
+          <div class="mode-grid">
+            <button type="button" class="mode active" data-mode="self">
+              <div class="mode-name">自行安排</div>
+              <div class="mode-note">只登记，不参与拼车</div>
+            </button>
+            <button type="button" class="mode" data-mode="drive">
+              <div class="mode-name">开车</div>
+              <div class="mode-note">填写出发点和座位数</div>
+            </button>
+            <button type="button" class="mode" data-mode="ride">
+              <div class="mode-name">搭车</div>
+              <div class="mode-note">从车主列表里选择加入</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="driveFields" hidden>
+          <div class="two">
+            <div class="field">
+              <label class="label" for="departure">出发点</label>
+              <input id="departure" placeholder="如：浦东 / 静安 / 昆山" />
+            </div>
+            <div class="field">
+              <label class="label" for="seats">可搭乘人数</label>
+              <input id="seats" type="number" min="1" max="8" placeholder="请输入人数" />
+            </div>
+          </div>
+        </div>
+
+        <div id="rideFields" hidden>
+          <div class="field">
+            <span class="label">选择车主</span>
+            <div id="drivers" class="drivers"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="note">备注</label>
+          <textarea id="note" placeholder="可选，例如：预计 8:10 出发 / 可带行李"></textarea>
+        </div>
+
+        <div class="btns">
+          <button type="button" class="primary" id="submitBtn">提交报名</button>
+          <button type="button" class="secondary" id="demoBtn">填充演示数据</button>
+          <button type="button" class="secondary" id="resetBtn">清空数据</button>
+        </div>
+
+        <div class="tip">当前版本使用浏览器本地存储保存数据；如需发群统一收集，还要接共享后端再发布。</div>
+      </div>
+
+      <div class="card">
+        <h2 class="title">当前报名列表</h2>
+        <div class="summary" id="summary"></div>
+        <div class="btns">
+          <button type="button" class="secondary" id="exportBtn">导出 CSV</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'spring-trip-registration-html';
+    const state = {
+      mode: 'self',
+      selectedDriverId: '',
+      rows: []
+    };
+
+    const $ = id => document.getElementById(id);
+    const nameEl = $('name');
+    const departureEl = $('departure');
+    const seatsEl = $('seats');
+    const noteEl = $('note');
+    const driversEl = $('drivers');
+    const summaryEl = $('summary');
+    const toastEl = $('toast');
+
+    function load() {
+      try {
+        state.rows = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        state.rows = [];
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rows));
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      $('driveFields').hidden = mode !== 'drive';
+      $('rideFields').hidden = mode !== 'ride';
+      if (mode !== 'ride') state.selectedDriverId = '';
+      renderDrivers();
+    }
+
+    function toast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function id() {
+      return 'id-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function esc(v) {
+      return String(v || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function modeLabel(mode) {
+      return mode === 'drive' ? '开车' : mode === 'ride' ? '搭车' : '自行安排';
+    }
+
+    function getDrivers() {
+      const drivers = state.rows.filter(r => r.mode === 'drive');
+      const count = {};
+      state.rows.filter(r => r.mode === 'ride' && r.driverId).forEach(r => {
+        count[r.driverId] = (count[r.driverId] || 0) + 1;
+      });
+      return drivers.map(d => {
+        const total = Number(d.seatsTotal || 0);
+        const occupied = count[d.id] || 0;
+        return { ...d, seatsLeft: Math.max(0, total - occupied) };
+      });
+    }
+
+    function getDriverById(driverId) {
+      return getDrivers().find(d => d.id === driverId);
+    }
+
+    function renderStats() {
+      const drivers = getDrivers();
+      const riders = state.rows.filter(r => r.mode === 'ride');
+      $('statTotal').textContent = state.rows.length;
+      $('statDrivers').textContent = drivers.length;
+      $('statSeats').textContent = drivers.reduce((s, d) => s + d.seatsLeft, 0);
+      $('statRiders').textContent = riders.length;
+    }
+
+    function renderDrivers() {
+      if (state.mode !== 'ride') return;
+      const list = getDrivers().filter(d => d.seatsLeft > 0);
+      if (!list.length) {
+        driversEl.innerHTML = '<div class="empty">当前还没有可搭乘车辆</div>';
+        return;
+      }
+      driversEl.innerHTML = list.map(d => {
+        const badgeClass = d.seatsLeft === 1 ? 'warn' : 'ok';
+        return `
+          <button type="button" class="driver ${state.selectedDriverId === d.id ? 'active' : ''}" data-driver="${d.id}">
+            <div>
+              <div class="driver-name">${esc(d.userName)}</div>
+              <div class="driver-meta">出发点：${esc(d.departure)}</div>
+              ${d.note ? `<div class="driver-meta">备注：${esc(d.note)}</div>` : ''}
+            </div>
+            <div class="badge ${badgeClass}">剩余 ${d.seatsLeft} 座</div>
+          </button>
+        `;
+      }).join('');
+      driversEl.querySelectorAll('[data-driver]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDriverId = btn.dataset.driver;
+          renderDrivers();
+        });
+      });
+    }
+
+    function renderSummary() {
+      renderStats();
+      if (!state.rows.length) {
+        summaryEl.innerHTML = '<div class="empty">还没有报名记录</div>';
+        return;
+      }
+      const rows = [...state.rows].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      summaryEl.innerHTML = rows.map(r => {
+        let meta = '';
+        if (r.mode === 'drive') {
+          const d = getDriverById(r.id) || r;
+          meta = `出发点：${esc(r.departure)} ｜ 总座位：${Number(r.seatsTotal || 0)} ｜ 剩余：${Number(d.seatsLeft || 0)}`;
+        } else if (r.mode === 'ride') {
+          const d = getDriverById(r.driverId);
+          meta = `搭乘车主：${esc(d ? d.userName : '已失效')}${d ? ` ｜ 出发点：${esc(d.departure)}` : ''}`;
+        } else {
+          meta = '自行安排前往';
+        }
+        return `
+          <div class="item">
+            <div class="item-top">
+              <div class="item-name">${esc(r.userName)}</div>
+              <span class="tag ${r.mode}">${modeLabel(r.mode)}</span>
+            </div>
+            <div class="meta">${meta}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearForm(keepName = '') {
+      nameEl.value = keepName;
+      departureEl.value = '';
+      seatsEl.value = '';
+      noteEl.value = '';
+      state.selectedDriverId = '';
+      setMode('self');
+    }
+
+    function submit() {
+      const userName = nameEl.value.trim();
+      const departure = departureEl.value.trim();
+      const seatsTotal = Number(seatsEl.value || 0);
+      const note = noteEl.value.trim();
+
+      if (!userName) return toast('请先填写姓名');
+      if (state.mode === 'drive') {
+        if (!departure) return toast('请填写出发点');
+        if (!seatsTotal) return toast('请填写可搭乘人数');
+      }
+      if (state.mode === 'ride') {
+        if (!state.selectedDriverId) return toast('请选择车主');
+        const target = getDriverById(state.selectedDriverId);
+        if (!target || target.seatsLeft <= 0) return toast('该车辆已满或不可选');
+      }
+
+      const existing = state.rows.find(r => r.userName === userName);
+      const row = {
+        id: existing ? existing.id : id(),
+        userName,
+        mode: state.mode,
+        departure: state.mode === 'drive' ? departure : '',
+        seatsTotal: state.mode === 'drive' ? seatsTotal : 0,
+        driverId: state.mode === 'ride' ? state.selectedDriverId : '',
+        note,
+        updatedAt: Date.now(),
+        createdAt: existing ? existing.createdAt : Date.now()
+      };
+
+      if (existing) {
+        const i = state.rows.findIndex(r => r.id === existing.id);
+        state.rows[i] = row;
+      } else {
+        state.rows.push(row);
+      }
+
+      save();
+      renderDrivers();
+      renderSummary();
+      clearForm(userName);
+      toast('已提交');
+    }
+
+    function fillDemo() {
+      state.rows = [
+        { id:'d1', userName:'王磊', mode:'drive', departure:'浦东', seatsTotal:3, driverId:'', note:'8:10 出发', createdAt:Date.now()-40000, updatedAt:Date.now()-40000 },
+        { id:'d2', userName:'李静', mode:'drive', departure:'静安', seatsTotal:2, driverId:'', note:'可带行李', createdAt:Date.now()-30000, updatedAt:Date.now()-30000 },
+        { id:'r1', userName:'陈晨', mode:'ride', departure:'', seatsTotal:0, driverId:'d1', note:'', createdAt:Date.now()-20000, updatedAt:Date.now()-20000 },
+        { id:'s1', userName:'赵敏', mode:'self', departure:'', seatsTotal:0, driverId:'', note:'自行前往', createdAt:Date.now()-10000, updatedAt:Date.now()-10000 }
+      ];
+      save();
+      renderDrivers();
+      renderSummary();
+      toast('已填充演示数据');
+    }
+
+    function resetAll() {
+      state.rows = [];
+      save();
+      clearForm('');
+      renderDrivers();
+      renderSummary();
+      toast('已清空');
+    }
+
+    function exportCsv() {
+      if (!state.rows.length) return toast('当前没有数据');
+      const lines = [['姓名','出行方式','出发点','可搭乘人数','搭乘车主','备注']];
+      state.rows.forEach(r => {
+        const d = r.mode === 'ride' ? getDriverById(r.driverId) : null;
+        lines.push([
+          r.userName || '',
+          modeLabel(r.mode),
+          r.departure || '',
+          r.mode === 'drive' ? String(r.seatsTotal || 0) : '',
+          d ? d.userName : '',
+          r.note || ''
+        ]);
+      });
+      const csv = lines.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '春游出行统计.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelectorAll('.mode').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+    $('submitBtn').addEventListener('click', submit);
+    $('demoBtn').addEventListener('click', fillDemo);
+    $('resetBtn').addEventListener('click', resetAll);
+    $('exportBtn').addEventListener('click', exportCsv);
+
+    load();
+    renderSummary();
+    setMode('self');
+
+    window.GleanBridge && window.GleanBridge.postMessage && window.GleanBridge.postMessage({
+      actionId: 'export-pdf',
+      type: 'glean-add-menu',
+      metadata: { label: 'Export as PDF', icon: 'export' }
+    });
+    window.GleanBridge && window.GleanBridge.onMessage && window.GleanBridge.onMessage('action', function(data) {
+      if (data.actionId === 'export-pdf') window.print();
+    });
+  </script>
+</body>
+</html>
